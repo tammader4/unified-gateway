@@ -1,0 +1,51 @@
+{
+  "listen": {
+    "host": "127.0.0.1",
+    "port": 3900
+  },
+  "upstreams": [
+    {
+      "name": "agent2api",
+      "base_url": "http://127.0.0.1:3065/v1",
+      "api_key": "REPLACE_WITH_AGENT2API_KEY",
+      "protocols": ["openai_chat", "openai_responses", "anthropic_messages"],
+      "priority": 1,
+      "enabled": true,
+      "timeout": 180
+    },
+    {
+      "name": "magpie",
+      "base_url": "http://127.0.0.1:3425/v1",
+      "api_key": "",
+      "protocols": ["openai_chat", "openai_responses", "anthropic_messages"],
+      "priority": 2,
+      "enabled": true,
+      "timeout": 180
+    }
+  ],
+  "routing": {
+    "default_order": ["agent2api", "magpie"],
+    "model_order": {
+      "gemini-3-flash-preview": ["agent2api"],
+      "qwen3.6-plus": ["agent2api"],
+      "deepseek-v4.1-flash": ["agent2api", "magpie"]
+    },
+    "aliases": {
+      "fast": "deepseek-v4.1-flash",
+      "glm": "auto/glm-5.3"
+    },
+    "groups": {
+      "coding": ["agent2api:deepseek-v4.1-flash", "magpie:auto/glm-5.3"],
+      "cheap": ["magpie:auto/glm-5.3-flash", "agent2api:gemini-3-flash-preview"]
+    },
+    "chain": [],
+    "chain_group": "chain"
+  },
+  "cooldown": {
+    "429_seconds": 60,
+    "5xx_seconds": 30
+  },
+  "logging": {
+    "usage_file": "usage.jsonl"
+  }
+}
